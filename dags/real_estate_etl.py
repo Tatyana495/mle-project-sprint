@@ -1,3 +1,4 @@
+"""Объединение таблиц flats и buildings по идентификатору дома."""
 
 from datetime import datetime
 
@@ -113,7 +114,7 @@ def real_estate_etl():
 
         if source_count != result_count:
             raise ValueError(
-                "Some flats have no matching building"
+                "Для части квартир не найден соответствующий дом"
             )
 
         hook.run([
@@ -129,9 +130,9 @@ def real_estate_etl():
         )[0]
 
         if loaded_count != source_count:
-            raise ValueError("Incorrect number of loaded rows")
+            raise ValueError("Число загруженных строк отличается от числа квартир в исходной таблице")
 
-        print(f"Loaded rows: {loaded_count}")
+        print(f"Загружено строк: {loaded_count}")
 
     create_task = create_table()
     extract_task = extract()

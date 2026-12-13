@@ -1,4 +1,4 @@
-# Параметры пайплайна. Изначальные database/split/Ridge сохранены.
+# Подключение к таблице с квартирами для src.ml.export_data.
 database:
   host: 127.0.0.1
   port: 55432

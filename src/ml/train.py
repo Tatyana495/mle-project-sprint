@@ -1,4 +1,4 @@
-"""Ridge и CatBoost: обучение с честной групповой валидацией."""
+"""Обучение Ridge, медианной модели и CatBoost с разбиением по домам."""
 
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.ml.features import prepare_catboost_features
+from src.ml.features import normalize_building_type, prepare_catboost_features
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,9 +49,8 @@ def main():
     y = pd.to_numeric(data[TARGET], errors="raise")
     numeric = [col for col in features if col not in CATEGORICAL]
     x[numeric] = x[numeric].apply(pd.to_numeric, errors="coerce")
-    x[CATEGORICAL] = x[CATEGORICAL].fillna("unknown").astype(str)
+    x["building_type_int"] = normalize_building_type(x["building_type_int"])
 
-    # Оставляем исходную Ridge без изменений, чтобы метрики были сопоставимы.
     ridge = Pipeline([
         ("preprocess", ColumnTransformer([
             ("numeric", Pipeline([
@@ -67,8 +66,7 @@ def main():
     baseline = DummyRegressor(strategy="median")
     baseline.fit(x, y)
 
-    # Внутренняя валидация ТОЛЬКО на train, по домам.
-    # Тестовая выборка нигде в обучении/подборе числа деревьев не участвует.
+    # Для подбора числа деревьев выделяем часть домов из обучающей выборки.
     splitter = GroupShuffleSplit(
         n_splits=1, test_size=validation_size, random_state=random_seed
     )
@@ -92,7 +90,7 @@ def main():
         verbose=200,
     )
 
-    print("Подбираем число деревьев CatBoost на валидации по домам...")
+    print("Подбор числа деревьев CatBoost")
     selection_model = CatBoostRegressor(iterations=iterations, **common)
     selection_model.fit(
         x_boost.iloc[subtrain_idx], y.iloc[subtrain_idx],
@@ -104,8 +102,8 @@ def main():
     best_iteration = selection_model.get_best_iteration()
     best_trees = iterations if best_iteration is None else max(1, int(best_iteration) + 1)
 
-    # После выбора числа деревьев обучаем финальную модель на ВСЕЙ train-выборке.
-    print(f"Обучаем финальный CatBoost: {best_trees} деревьев, {len(data)} квартир")
+    # После подбора возвращаем в обучение дома из валидационной выборки.
+    print(f"Обучение CatBoost на всех домах из train: {best_trees} деревьев, {len(data)} квартир")
     catboost = CatBoostRegressor(iterations=best_trees, **common)
     catboost.fit(x_boost, y, cat_features=CATEGORICAL)
 

@@ -1,24 +1,32 @@
-﻿# Python
-.venv/
+.venv*/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
-
-# Secrets
+.ipynb_checkpoints/
 .env
 .env.*
-
-# Data
+!mlflow_server/.env.example
+*.env
 data/
-*.csv
-
-# Airflow
+models/
+*.dump
+*.log
+*.db
+*.joblib
+*.zip
+*.tar.gz
+*.pem
+*.key
+mlruns/
+mlartifacts/
+catboost_info/
+outputs/
 logs/
-airflow.db
+
+# Локальные настройки Airflow и выгрузки данных
 airflow.cfg
-
-# Local files
 compose.backup.yaml
-
-# Jupyter Notebook
-.ipynb_checkpoints/
+*.csv
+!artifacts/model_comparison.csv
+!artifacts/optuna_trials.csv
+!artifacts/random_search.csv

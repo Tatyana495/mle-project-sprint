@@ -1,4 +1,4 @@
-"""Разделение квартир по домам на обучение и тест."""
+"""Разделение по домам на обучающую и тестовую выборки."""
 
 from pathlib import Path
 
@@ -38,8 +38,8 @@ def main():
     folder = ROOT / "data" / "ml"
     train.to_csv(folder / "train.csv", index=False, encoding="utf-8", lineterminator="\n")
     test.to_csv(folder / "test.csv", index=False, encoding="utf-8", lineterminator="\n")
-    print(f"Обучение: {len(train)}; тест: {len(test)}")
-    print(f"Домов в обучении: {train['building_id'].nunique()}; в тесте: {test['building_id'].nunique()}")
+    print(f"Квартир в обучении: {len(train)}, в тесте: {len(test)}")
+    print(f"Домов в обучении: {train['building_id'].nunique()}, в тесте: {test['building_id'].nunique()}")
 
 
 if __name__ == "__main__":

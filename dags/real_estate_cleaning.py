@@ -1,4 +1,4 @@
-"""Очистка датасета Яндекс Недвижимости с помощью Apache Airflow 3."""
+"""Очистка данных о квартирах и проверка таблицы real_estate_dataset_clean."""
 
 from datetime import datetime
 
@@ -53,14 +53,22 @@ def real_estate_cleaning():
 
             if df_clean.empty:
                 raise ValueError("После очистки не осталось записей")
-            if df_clean.isna().any().any():
-                raise ValueError("После очистки остались пропуски")
+            critical_columns = [
+                "flat_id", "building_id", "price", "total_area",
+                "living_area", "kitchen_area", "rooms",
+            ]
+            missing_columns = sorted(set(critical_columns) - set(df_clean.columns))
+            if missing_columns:
+                raise ValueError(f"Отсутствуют критичные столбцы: {missing_columns}")
+            if df_clean[critical_columns].isna().any().any():
+                raise ValueError("После очистки остались пропуски в критичных столбцах")
             if df_clean["flat_id"].duplicated().any():
                 raise ValueError("Обнаружены повторяющиеся flat_id")
             if df_clean.drop(columns=["flat_id"]).duplicated().any():
                 raise ValueError("Обнаружены дубликаты по характеристикам")
             if (
-                (df_clean["kitchen_area"] <= 0)
+                (df_clean["total_area"] <= 0)
+                | (df_clean["kitchen_area"] <= 0)
                 | (df_clean["living_area"] <= 0)
                 | (df_clean["kitchen_area"] + df_clean["living_area"]
                    > df_clean["total_area"] + 0.01)
@@ -112,7 +120,7 @@ def real_estate_cleaning():
                 missing_prices != 0):
             raise ValueError(f"Ошибка проверки результата: {result}")
 
-        print(f"Датасет сохранён успешно: {actual_count} квартир")
+        print(f"В таблице {TARGET_TABLE} сохранено {actual_count} квартир")
 
     source_task = check_source()
     cleaned_count = clean_and_load()

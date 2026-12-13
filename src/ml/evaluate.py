@@ -1,4 +1,4 @@
-"""Сравнение Ridge, медианного прогноза и CatBoost на ОДНОМ тесте."""
+"""Сравнение Ridge, медианного прогноза и CatBoost на общей тестовой выборке."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from src.ml.features import prepare_catboost_features
+from src.ml.features import normalize_building_type, prepare_catboost_features
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,7 +30,7 @@ def main():
     categorical = ["building_type_int"]
     numeric = [col for col in features if col not in categorical]
     x[numeric] = x[numeric].apply(pd.to_numeric, errors="coerce")
-    x[categorical] = x[categorical].fillna("unknown").astype(str)
+    x["building_type_int"] = normalize_building_type(x["building_type_int"])
     y = pd.to_numeric(data["price"], errors="raise")
 
     boosted_x = prepare_catboost_features(x)[saved["catboost_features"]]
@@ -47,7 +47,7 @@ def main():
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
     delta = (1 - results["catboost"]["mae_rub"] / results["ridge"]["mae_rub"]) * 100
-    print(f"Изменение MAE относительно Ridge: {delta:+.2f}% (положительное = лучше)")
+    print(f"Снижение MAE у CatBoost относительно Ridge: {delta:+.2f} %")
 
 
 if __name__ == "__main__":

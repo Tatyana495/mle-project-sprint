@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 
@@ -23,7 +23,10 @@ def remove_invalid_areas(df):
     area_sum = df["living_area"] + df["kitchen_area"]
 
     invalid_areas = (
-        (df["living_area"] > df["total_area"])
+        (df["total_area"] <= 0)
+        | (df["living_area"] < 0)
+        | (df["kitchen_area"] < 0)
+        | (df["living_area"] > df["total_area"])
         | (df["kitchen_area"] > df["total_area"])
         | (area_sum > df["total_area"] + 0.01)
     )
@@ -35,7 +38,7 @@ def remove_invalid_areas(df):
 
     invalid_mask = invalid_areas | impossible_imputation
 
-    print("Invalid areas:", invalid_mask.sum())
+    print("Строк с некорректными площадями:", invalid_mask.sum())
 
     return df.loc[~invalid_mask].reset_index(drop=True)
 
@@ -58,6 +61,8 @@ def clean_missing_values(df):
 
         df[column] = df[column].fillna(df[column].median())
 
+    # После замены нулей сумма площадей может превысить общую.
+    # В этом случае корректируем только восстановленные значения.
     area_sum = df["kitchen_area"] + df["living_area"]
     invalid = area_sum > df["total_area"]
 
@@ -104,7 +109,7 @@ def remove_outliers(df):
         | (price_per_sqm > upper_bound)
     )
 
-    print("Price outliers:", outlier_mask.sum())
+    print("Строк за пределами диапазона цен за м²:", outlier_mask.sum())
 
     df = df.loc[~outlier_mask].copy()
 

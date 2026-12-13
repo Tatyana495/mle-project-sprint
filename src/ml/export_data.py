@@ -1,4 +1,4 @@
-"""Выгрузка очищенных данных из PostgreSQL в CSV для DVC."""
+"""Выгрузка очищенной таблицы из PostgreSQL в data/ml/clean.csv."""
 
 import os
 import re
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def read_password() -> str:
-    """Читаем пароль из окружения или локального .env (не из Git)."""
+    """Переменная POSTGRES_PASSWORD имеет приоритет над значением из корневого .env."""
     password = os.getenv("POSTGRES_PASSWORD")
     if password:
         return password
@@ -65,7 +65,7 @@ def main():
     output = ROOT / "data" / "ml" / "clean.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     data.to_csv(output, index=False, encoding="utf-8", lineterminator="\n")
-    print(f"Выгружено квартир: {len(data)}. Файл: {output}")
+    print(f"Выгружено {len(data)} квартир в {output}")
 
 
 if __name__ == "__main__":
